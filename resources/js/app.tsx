@@ -6,7 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import '../css/app.css';
 import { initializeTheme } from '@/hooks/use-appearance';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'Central C-Store';
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
