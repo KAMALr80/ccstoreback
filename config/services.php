@@ -41,4 +41,10 @@ return [
         'internal_key'      => env('INTERNAL_API_KEY'),
     ],
 
+    // The homepage config the storefront shows (its NEXT_PUBLIC_HOMEPAGE_CLIENT). Customer emails take the store's
+    // name, phone and email from its site settings.
+    'frontend' => [
+        'client_key' => env('FRONTEND_CLIENT_KEY', 'central-cstore'),
+    ],
+
 ];

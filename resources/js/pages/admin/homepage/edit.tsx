@@ -454,7 +454,7 @@ function SectionFields({
                             onChange={(e) =>
                                 setSetting('eyebrow', e.target.value)
                             }
-                            placeholder="New England Distro"
+                            placeholder="Store name"
                         />
                     </div>
                     <div className="grid gap-2">

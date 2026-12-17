@@ -29,7 +29,7 @@ Route::prefix('auth')->group(function () {
 });
 
 // Newsletter sign-up (footer form): one row per address.
-Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->middleware('throttle:10,1');
+Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->middleware('throttle:api-newsletter');
 
 // Catalogue — publicly browsable; optional auth used to determine price visibility
 Route::get('/homepage/catalogs/{item}/pdf', [HomepageController::class, 'catalogPdf'])

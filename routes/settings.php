@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Controllers\Settings\StoreTimezoneController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
@@ -21,4 +22,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+});
+
+// Store-wide settings: administrators only.
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
+    Route::get('settings/store-timezone', [StoreTimezoneController::class, 'edit'])->name('store-timezone.edit');
+    Route::patch('settings/store-timezone', [StoreTimezoneController::class, 'update'])->middleware('throttle:20,1')->name('store-timezone.update');
 });

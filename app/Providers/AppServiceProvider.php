@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use App\Models\EmailDelivery;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
@@ -29,6 +33,41 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureRateLimiting();
+        $this->configurePasswordResetLinks();
+        $this->configureEmailDeliveryLog();
+    }
+
+    /**
+     * The emails sent straight away rather than through CustomerNotifier (the password reset link) get their "sent"
+     * row here. The queued customer emails record theirs themselves (Notifications\Concerns\SendsOnce), so they are
+     * left out to keep one row per email.
+     */
+    protected function configureEmailDeliveryLog(): void
+    {
+        Event::listen(function (NotificationSent $event) {
+            if ($event->channel !== 'mail' || method_exists($event->notification, 'afterSending')) {
+                return;
+            }
+            EmailDelivery::recordSent($event->notifiable, $event->notification);
+        });
+    }
+
+    /**
+     * Customers reset their password on the storefront (it calls POST /api/auth/reset-password);
+     * admins, or every user while FRONTEND_URL is unset, keep the admin panel's reset page.
+     */
+    protected function configurePasswordResetLinks(): void
+    {
+        ResetPassword::createUrlUsing(function ($user, string $token) {
+            $query = ['token' => $token, 'email' => $user->getEmailForPasswordReset()];
+            $frontend = rtrim((string) config('app.frontend_url'), '/');
+
+            if ($frontend !== '' && ! $user->is_admin) {
+                return $frontend.'/reset-password?'.http_build_query($query);
+            }
+
+            return url(route('password.reset', $query, false));
+        });
     }
 
     /**
@@ -50,6 +89,12 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         RateLimiter::for('api-token-refresh', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
+        // Newsletter sign-ups: a person signs up once; this stops a script filling the list.
+        RateLimiter::for('api-newsletter', fn (Request $request) => [
+            Limit::perMinute(5)->by($request->ip()),
+            Limit::perHour(30)->by($request->ip()),
+        ]);
 
         // Cart / wishlist / address writes by a signed-in user.
         RateLimiter::for('api-user-writes', fn (Request $request) => Limit::perMinute(120)->by(

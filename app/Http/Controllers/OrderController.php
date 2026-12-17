@@ -6,6 +6,8 @@ use App\Http\Requests\OrderRequest;
 use App\Jobs\SendOrderToErp;
 use App\Models\CartItem;
 use App\Models\Order;
+use App\Notifications\OrderReceived;
+use App\Support\CustomerNotifier;
 use App\Models\Product;
 use App\Services\SequenceService;
 use Illuminate\Http\JsonResponse;
@@ -165,6 +167,9 @@ class OrderController extends Controller
                 'error'    => $e->getMessage(),
             ]);
         }
+
+        // "Order received" to the buyer: queued after the commit; a mail problem never fails the order.
+        CustomerNotifier::send($user, new OrderReceived($order), ['order_id' => $order->id]);
 
         return response()->json([
             'message' => 'Order placed successfully',

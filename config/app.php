@@ -55,6 +55,13 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | The storefront's address (no trailing slash). Customer emails link to it: password reset
+    | ({frontend_url}/reset-password), sign in and order pages. Unset, emails have no storefront link
+    | and reset links use the admin page.
+    */
+    'frontend_url' => env('FRONTEND_URL'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
