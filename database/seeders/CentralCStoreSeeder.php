@@ -342,15 +342,15 @@ class CentralCStoreSeeder extends Seeder
 
             // Top bar
             'top_links' => [
-                ['label' => 'Store Locator', 'url' => '#footer', 'icon' => 'fa-solid fa-location-dot', 'tone' => 'red'],
-                ['label' => 'Track Your Order', 'url' => '#deals', 'icon' => 'fa-solid fa-truck-fast', 'tone' => 'navy'],
+                ['label' => 'Store Locator', 'url' => '/contact', 'icon' => 'fa-solid fa-location-dot', 'tone' => 'red'],
+                ['label' => 'Track Your Order', 'url' => '/orders', 'icon' => 'fa-solid fa-truck-fast', 'tone' => 'navy'],
             ],
             'helpline_label' => 'Need help? Call us:',
             'phone' => '1-800-555-0199',
             'email' => 'orders@centralcstore.com',
             'utility_links' => [
                 ['label' => 'About Us', 'url' => '/about'],
-                ['label' => 'Wholesale FAQ', 'url' => '#footer'],
+                ['label' => 'Wholesale FAQ', 'url' => '/about'],
             ],
             'language_label' => 'English',
             'currency_label' => 'USD ($)',
@@ -402,9 +402,9 @@ class CentralCStoreSeeder extends Seeder
                 ]],
                 ['title' => 'Customer Care', 'links' => [
                     ['label' => 'Weekly Deals', 'url' => '/sale'],
-                    ['label' => 'Shipping & Delivery', 'url' => '#footer'],
-                    ['label' => 'Wholesale Account', 'url' => '#footer'],
-                    ['label' => 'Return Policy', 'url' => '#footer'],
+                    ['label' => 'Shipping & Delivery', 'url' => '/terms-and-conditions'],
+                    ['label' => 'Wholesale Account', 'url' => '/register'],
+                    ['label' => 'Return Policy', 'url' => '/terms-and-conditions'],
                     ['label' => 'Contact Support', 'url' => '/contact'],
                 ]],
             ],
