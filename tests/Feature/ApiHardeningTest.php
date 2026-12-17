@@ -177,3 +177,30 @@ test('erp:retry-orders re-queues stale unsynced orders only', function () {
     $this->artisan('erp:retry-orders --include-failed')->assertSuccessful();
     \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendOrderToErp::class, fn ($job) => $job->order->is($failed));
 });
+
+test('a zero, negative or non-numeric per_page falls back to the default page size', function () {
+    Product::create(['name' => 'Paged', 'sku' => 'PAGED-1', 'regular_price' => '1.00', 'is_active' => true, 'in_stock' => true]);
+
+    foreach (['-5', '0', 'abc'] as $perPage) {
+        $this->getJson("/api/products?per_page={$perPage}")->assertOk()->assertJsonPath('meta.per_page', 20);
+    }
+    $this->getJson('/api/products?per_page=500')->assertOk()->assertJsonPath('meta.per_page', 100);
+});
+
+test('guests get only a stock status; approved buyers also get the quantity', function () {
+    $healthy = Product::create(['name' => 'Healthy', 'sku' => 'STOCK-1', 'regular_price' => '1.00', 'is_active' => true, 'in_stock' => true, 'manage_stock' => true, 'stock_quantity' => 500]);
+    $low     = Product::create(['name' => 'Low', 'sku' => 'STOCK-2', 'regular_price' => '1.00', 'is_active' => true, 'in_stock' => true, 'manage_stock' => true, 'stock_quantity' => 7]);
+    $out     = Product::create(['name' => 'Out', 'sku' => 'STOCK-3', 'regular_price' => '1.00', 'is_active' => true, 'in_stock' => false, 'manage_stock' => true, 'stock_quantity' => 0]);
+
+    $this->getJson("/api/products/{$healthy->id}")->assertOk()
+        ->assertJsonPath('stock_quantity', null)->assertJsonPath('stock_status', 'in_stock');
+    $this->getJson("/api/products/{$low->id}")->assertOk()
+        ->assertJsonPath('stock_quantity', null)->assertJsonPath('stock_status', 'low_stock');
+    $this->getJson("/api/products/{$out->id}")->assertOk()->assertJsonPath('stock_status', 'out_of_stock');
+    $list = collect($this->getJson('/api/products')->assertOk()->json('data'));
+    expect($list->pluck('stock_quantity')->filter()->all())->toBe([]);
+
+    $buyer = User::factory()->create(['approval_status' => 'approved']);
+    $this->actingAs($buyer, 'api')->getJson("/api/products/{$low->id}")->assertOk()
+        ->assertJsonPath('stock_quantity', 7)->assertJsonPath('stock_status', 'low_stock');
+});

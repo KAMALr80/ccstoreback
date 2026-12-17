@@ -129,8 +129,10 @@ class ProductController extends Controller
             default      => $query->orderBy('name', 'asc'),
         };
 
+        // A missing, zero, negative or non-numeric per_page falls back to 20 (a negative one used to be a 500).
         $perPageCap = $requestedIds->isNotEmpty() ? 200 : 100;
-        $perPage  = min((int) $request->get('per_page', 20), $perPageCap);
+        $requested  = (int) $request->get('per_page', 20);
+        $perPage    = $requested > 0 ? min($requested, $perPageCap) : 20;
         $products = $query->paginate($perPage);
 
         $data = [
@@ -211,7 +213,9 @@ class ProductController extends Controller
             'prices_visible' => $showPrices,
             'badge'          => $product->badge,
             'in_stock'       => $product->in_stock,
-            'stock_quantity' => $product->manage_stock ? $product->stock_quantity : null,
+            // Exact quantities are for buyers who see prices; everyone else gets only in / low / out of stock.
+            'stock_quantity' => $showPrices && $product->manage_stock ? $product->stock_quantity : null,
+            'stock_status'   => $this->stockStatus($product),
             'image'          => $product->primaryImage?->public_url,
             // Optional WebP variants keyed by size (64/256/512/1024) plus "original"; null when there are none.
             'image_variants' => $this->thumbnails->variantsFor($product->primaryImage),
@@ -248,6 +252,20 @@ class ProductController extends Controller
         }
 
         return $data;
+    }
+
+    /** "in_stock", "low_stock" (fewer than catalog.low_stock_threshold units) or "out_of_stock". */
+    private function stockStatus(Product $product): string
+    {
+        if (! $product->in_stock) {
+            return 'out_of_stock';
+        }
+
+        $threshold = (int) config('catalog.low_stock_threshold', 100);
+
+        return $product->manage_stock && $product->stock_quantity !== null && $product->stock_quantity < $threshold
+            ? 'low_stock'
+            : 'in_stock';
     }
 
     private function canSeePrices(): bool
