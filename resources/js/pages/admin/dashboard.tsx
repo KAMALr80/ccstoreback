@@ -75,7 +75,7 @@ export default function AdminDashboard({ stats, sales, pendingApprovals, recentO
                 </div>
 
                 {/* Sales and what needs attention */}
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
                     <Stat title="Sales today" value={f.money(sales.today.revenue)} sub={ordersText(sales.today.orders)} />
                     <Stat title={`Sales in ${sales.month_label}`} value={f.money(sales.month.revenue)} sub={ordersText(sales.month.orders)} />
                     <Stat
@@ -94,7 +94,7 @@ export default function AdminDashboard({ stats, sales, pendingApprovals, recentO
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     {/* Recent orders */}
-                    <Card className="lg:col-span-2">
+                    <Card className="min-w-0 lg:col-span-2">
                         <CardHeader className="flex flex-row items-center justify-between">
                             <CardTitle>Recent orders</CardTitle>
                             <Button asChild variant="ghost" size="sm">
@@ -115,8 +115,8 @@ export default function AdminDashboard({ stats, sales, pendingApprovals, recentO
                                                 <span className="min-w-0 flex-1 truncate">{o.billing_first_name} {o.billing_last_name}</span>
                                                 <Badge variant="outline" className={ORDER_STATUS_STYLES[o.status] ?? ''}>{statusLabel(o.status)}</Badge>
                                                 <Badge variant="outline" className={PAYMENT_STATUS_STYLES[o.payment_status] ?? ''}>{statusLabel(o.payment_status)}</Badge>
-                                                <span className="w-24 text-right font-medium tabular-nums">{f.money(o.total, o.currency)}</span>
-                                                <span className="w-28 text-right text-muted-foreground">{f.date(o.created_at)}</span>
+                                                <span className="ml-auto text-right font-medium tabular-nums">{f.money(o.total, o.currency)}</span>
+                                                <span className="text-right text-muted-foreground sm:w-28">{f.date(o.created_at)}</span>
                                             </Link>
                                         </li>
                                     ))}
@@ -125,7 +125,7 @@ export default function AdminDashboard({ stats, sales, pendingApprovals, recentO
                         </CardContent>
                     </Card>
 
-                    <div className="space-y-6">
+                    <div className="min-w-0 space-y-6">
                         {/* Pending approvals */}
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between">
@@ -142,8 +142,8 @@ export default function AdminDashboard({ stats, sales, pendingApprovals, recentO
                                         {pendingApprovals.map((u) => (
                                             <li key={u.id}>
                                                 <Link href={adminRoutes.users.show(u.id).url} className="block rounded-md px-2 py-1.5 -mx-2 hover:bg-muted/50">
-                                                    <p className="text-sm font-medium">{u.name}</p>
-                                                    <p className="text-xs text-muted-foreground">{u.email} · applied {f.date(u.created_at)}</p>
+                                                    <p className="truncate text-sm font-medium">{u.name}</p>
+                                                    <p className="truncate text-xs text-muted-foreground">{u.email} · applied {f.date(u.created_at)}</p>
                                                 </Link>
                                             </li>
                                         ))}

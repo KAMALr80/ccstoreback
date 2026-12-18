@@ -1173,8 +1173,9 @@ export default function HomepageEdit({
                             </h3>
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="grid gap-2">
-                                    <Label>Site name</Label>
+                                    <Label htmlFor="site-site-name">Site name</Label>
                                     <Input
+ id="site-site-name"
                                         value={
                                             configForm.data.site_settings
                                                 .site_name ?? ''
@@ -1188,8 +1189,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Upload site logo</Label>
+                                    <Label htmlFor="site-upload-site-logo">Upload site logo</Label>
                                     <Input
+ id="site-upload-site-logo"
                                         type="file"
                                         accept="image/png,image/jpeg,image/webp,image/gif"
                                         onChange={(e) => {
@@ -1246,8 +1248,9 @@ export default function HomepageEdit({
                                     )}
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>External logo URL (optional)</Label>
+                                    <Label htmlFor="site-external-logo-url-optional">External logo URL (optional)</Label>
                                     <Input
+ id="site-external-logo-url-optional"
                                         type="url"
                                         placeholder="https://cdn.example.com/logo.png"
                                         value={
@@ -1274,8 +1277,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Phone</Label>
+                                    <Label htmlFor="site-phone">Phone</Label>
                                     <Input
+ id="site-phone"
                                         value={
                                             configForm.data.site_settings
                                                 .phone ?? ''
@@ -1289,8 +1293,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Email</Label>
+                                    <Label htmlFor="site-email">Email</Label>
                                     <Input
+ id="site-email"
                                         type="email"
                                         value={
                                             configForm.data.site_settings
@@ -1305,8 +1310,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2 md:col-span-2">
-                                    <Label>Address</Label>
+                                    <Label htmlFor="site-address">Address</Label>
                                     <textarea
+ id="site-address"
                                         className="min-h-20 rounded-md border bg-background px-3 py-2 text-sm"
                                         value={
                                             configForm.data.site_settings
@@ -1332,8 +1338,9 @@ export default function HomepageEdit({
                             </h3>
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="grid gap-2">
-                                    <Label>Search placeholder</Label>
+                                    <Label htmlFor="site-search-placeholder">Search placeholder</Label>
                                     <Input
+ id="site-search-placeholder"
                                         value={
                                             configForm.data.site_settings
                                                 .search_placeholder ?? ''
@@ -1347,8 +1354,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Login button text</Label>
+                                    <Label htmlFor="site-login-button-text">Login button text</Label>
                                     <Input
+ id="site-login-button-text"
                                         value={
                                             configForm.data.site_settings
                                                 .login_text ?? ''
@@ -1362,8 +1370,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Register button text</Label>
+                                    <Label htmlFor="site-register-button-text">Register button text</Label>
                                     <Input
+ id="site-register-button-text"
                                         value={
                                             configForm.data.site_settings
                                                 .register_text ?? ''
@@ -1377,8 +1386,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Sale label</Label>
+                                    <Label htmlFor="site-sale-label">Sale label</Label>
                                     <Input
+ id="site-sale-label"
                                         value={
                                             configForm.data.site_settings
                                                 .sale_label ?? ''
@@ -1392,8 +1402,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Sale URL</Label>
+                                    <Label htmlFor="site-sale-url">Sale URL</Label>
                                     <Input
+ id="site-sale-url"
                                         value={
                                             configForm.data.site_settings
                                                 .sale_url ?? ''
@@ -1407,8 +1418,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2 md:col-span-2">
-                                    <Label>Navigation groups</Label>
+                                    <Label htmlFor="site-navigation-groups">Navigation groups</Label>
                                     <textarea
+ id="site-navigation-groups"
                                         className="min-h-44 rounded-md border bg-background px-3 py-2 font-mono text-xs"
                                         value={navText}
                                         onChange={(e) =>
@@ -1432,8 +1444,9 @@ export default function HomepageEdit({
                             </h3>
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="grid gap-2">
-                                    <Label>SEO title</Label>
+                                    <Label htmlFor="site-seo-title">SEO title</Label>
                                     <Input
+ id="site-seo-title"
                                         value={
                                             configForm.data.site_settings
                                                 .seo_title ?? ''
@@ -1447,8 +1460,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Accessible homepage heading</Label>
+                                    <Label htmlFor="site-accessible-homepage-heading">Accessible homepage heading</Label>
                                     <Input
+ id="site-accessible-homepage-heading"
                                         value={
                                             configForm.data.site_settings
                                                 .homepage_heading ?? ''
@@ -1462,8 +1476,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2 md:col-span-2">
-                                    <Label>SEO description</Label>
+                                    <Label htmlFor="site-seo-description">SEO description</Label>
                                     <textarea
+ id="site-seo-description"
                                         className="min-h-20 rounded-md border bg-background px-3 py-2 text-sm"
                                         value={
                                             configForm.data.site_settings
@@ -1478,8 +1493,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Upload catalog background</Label>
+                                    <Label htmlFor="site-upload-catalog-background">Upload catalog background</Label>
                                     <Input
+ id="site-upload-catalog-background"
                                         type="file"
                                         accept="image/png,image/jpeg,image/webp,image/gif"
                                         onChange={(e) => {
@@ -1542,11 +1558,12 @@ export default function HomepageEdit({
                                     )}
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>
+                                    <Label htmlFor="site-external-catalog-background-url-optional">
                                         External catalog background URL
                                         (optional)
                                     </Label>
                                     <Input
+ id="site-external-catalog-background-url-optional"
                                         type="url"
                                         placeholder="https://cdn.example.com/catalog-background.png"
                                         value={
@@ -1584,6 +1601,7 @@ export default function HomepageEdit({
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="flex items-center gap-3 md:col-span-2">
                                     <Switch
+ id="site-show-newsletter-section"
                                         checked={
                                             configForm.data.site_settings
                                                 .newsletter_enabled ?? false
@@ -1595,11 +1613,12 @@ export default function HomepageEdit({
                                             )
                                         }
                                     />
-                                    <Label>Show newsletter section</Label>
+                                    <Label htmlFor="site-show-newsletter-section">Show newsletter section</Label>
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Title</Label>
+                                    <Label htmlFor="site-title">Title</Label>
                                     <Input
+ id="site-title"
                                         value={
                                             configForm.data.site_settings
                                                 .newsletter_title ?? ''
@@ -1613,8 +1632,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Input placeholder</Label>
+                                    <Label htmlFor="site-input-placeholder">Input placeholder</Label>
                                     <Input
+ id="site-input-placeholder"
                                         value={
                                             configForm.data.site_settings
                                                 .newsletter_placeholder ?? ''
@@ -1628,8 +1648,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Button text</Label>
+                                    <Label htmlFor="site-button-text">Button text</Label>
                                     <Input
+ id="site-button-text"
                                         value={
                                             configForm.data.site_settings
                                                 .newsletter_button_text ?? ''
@@ -1684,8 +1705,9 @@ export default function HomepageEdit({
                             <h3 className="mb-4 font-semibold">Footer</h3>
                             <div className="space-y-4">
                                 <div className="grid gap-2">
-                                    <Label>Footer columns</Label>
+                                    <Label htmlFor="site-footer-columns">Footer columns</Label>
                                     <textarea
+ id="site-footer-columns"
                                         className="min-h-52 rounded-md border bg-background px-3 py-2 font-mono text-xs"
                                         value={footerText}
                                         onChange={(e) =>
@@ -1698,8 +1720,9 @@ export default function HomepageEdit({
                                     </p>
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Business hours (one per line)</Label>
+                                    <Label htmlFor="site-business-hours-one-per-line">Business hours (one per line)</Label>
                                     <textarea
+ id="site-business-hours-one-per-line"
                                         className="min-h-36 rounded-md border bg-background px-3 py-2 text-sm"
                                         value={hoursText}
                                         onChange={(e) =>
@@ -1708,8 +1731,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Business hours heading</Label>
+                                    <Label htmlFor="site-business-hours-heading">Business hours heading</Label>
                                     <Input
+ id="site-business-hours-heading"
                                         value={
                                             configForm.data.site_settings
                                                 .business_hours_title ?? ''
@@ -1723,8 +1747,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Copyright text</Label>
+                                    <Label htmlFor="site-copyright-text">Copyright text</Label>
                                     <Input
+ id="site-copyright-text"
                                         value={
                                             configForm.data.site_settings
                                                 .footer_copyright ?? ''
@@ -1738,8 +1763,9 @@ export default function HomepageEdit({
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label>Legal / warning notice</Label>
+                                    <Label htmlFor="site-legal-warning-notice">Legal / warning notice</Label>
                                     <textarea
+ id="site-legal-warning-notice"
                                         className="min-h-28 rounded-md border bg-background px-3 py-2 text-sm"
                                         value={
                                             configForm.data.site_settings

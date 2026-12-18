@@ -98,8 +98,8 @@ return;
                                                     <span className="ml-1">Edit</span>
                                                 </Link>
                                             </Button>
-                                            <Button variant="ghost" size="sm" onClick={() => deleteConfig(config)}>
-                                                <Trash2 className="h-4 w-4 text-destructive" />
+                                            <Button variant="ghost" size="sm" onClick={() => deleteConfig(config)} aria-label={`Delete ${config.label}`} title="Delete">
+                                                <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                                             </Button>
                                         </div>
                                     </TableCell>
