@@ -21,6 +21,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { useFormat } from '@/hooks/use-format';
 import AppLayout from '@/layouts/app-layout';
 import adminRoutes from '@/routes/admin';
 import type { BreadcrumbItem } from '@/types';
@@ -76,12 +77,6 @@ interface Props {
     filters: { status?: Status };
 }
 
-const dateFormat = new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-});
-const when = (value: string | null) =>
-    value ? dateFormat.format(new Date(value)) : '—';
 
 const STATUS_STYLE: Record<Status, string> = {
     queued: 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300',
@@ -127,6 +122,7 @@ export default function EmailsIndex({
     deliveries,
     filters,
 }: Props) {
+    const { dateTime: when } = useFormat();
     const [retrying, setRetrying] = useState<string | null>(null);
     const smtpComplete =
         config.smtp.host && config.smtp.username && config.smtp.password;

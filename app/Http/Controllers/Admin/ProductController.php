@@ -14,7 +14,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $perPage = min((int) $request->input('per_page', 15), 100);
+        $perPage = $this->perPage($request);
 
         $query = Product::with(['category', 'brand', 'primaryImage']);
 
@@ -48,6 +48,14 @@ class ProductController extends Controller
             $query->where('is_active', filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN));
         }
 
+        // Stock level, as the storefront labels it: low (under catalog.low_stock_threshold) or out of stock.
+        match ($request->input('stock')) {
+            'low'   => $query->lowStock(),
+            'in'    => $query->where('in_stock', true),
+            'out'   => $query->where('in_stock', false),
+            default => null,
+        };
+
         $products = $query->latest()->paginate($perPage)->withQueryString();
 
         $categories = Category::orderBy('name')->get(['id', 'name']);
@@ -57,7 +65,8 @@ class ProductController extends Controller
             'products'   => $this->paginatedData($products),
             'categories' => $categories,
             'brands'     => $brands,
-            'filters'    => $request->only(['search', 'category_id', 'brand_id', 'type', 'in_stock', 'is_active', 'per_page']),
+            'filters'    => $request->only(['search', 'category_id', 'brand_id', 'type', 'in_stock', 'stock', 'is_active', 'per_page']),
+            'lowStockThreshold' => (int) config('catalog.low_stock_threshold', 100),
         ]);
     }
 

@@ -3,6 +3,7 @@ import { CalendarDays, CheckCircle2, Layers3, LayoutTemplate, Pencil, Plus, Sett
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useFormat } from '@/hooks/use-format';
 import AppLayout from '@/layouts/app-layout';
 import adminRoutes from '@/routes/admin';
 import type { BreadcrumbItem } from '@/types';
@@ -14,6 +15,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function HomepageIndex({ configs }: { configs: HomepageConfig[] }) {
+    const f = useFormat();
     const activeConfigs = configs.filter((config) => config.is_active).length;
     const sectionCount = configs.reduce((total, config) => total + (config.sections_count ?? 0), 0);
 
@@ -87,7 +89,7 @@ return;
                                             <Badge variant="secondary">Inactive</Badge>
                                         )}
                                     </TableCell>
-                                    <TableCell className="text-sm text-muted-foreground"><span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" />{new Date(config.created_at).toLocaleDateString()}</span></TableCell>
+                                    <TableCell className="text-sm text-muted-foreground"><span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />{f.date(config.created_at)}</span></TableCell>
                                     <TableCell>
                                         <div className="flex items-center justify-end gap-2">
                                             <Button asChild variant="outline" size="sm">

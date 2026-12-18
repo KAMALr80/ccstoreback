@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useFormat } from '@/hooks/use-format';
 import AppLayout from '@/layouts/app-layout';
 import adminRoutes from '@/routes/admin';
 import type { BreadcrumbItem } from '@/types';
@@ -37,6 +38,7 @@ return <Badge variant="destructive">Rejected</Badge>;
 }
 
 export default function UsersIndex({ users, filters }: { users: Paginated<AdminUser>; filters: Filters }) {
+    const f = useFormat();
     function applyFilter(key: string, value: string) {
         router.get(adminRoutes.users.index().url, { ...filters, [key]: value, page: 1 }, { preserveState: true, preserveScroll: true });
     }
@@ -121,7 +123,7 @@ export default function UsersIndex({ users, filters }: { users: Paginated<AdminU
                                     </TableCell>
                                     <TableCell className="text-right">{user.orders_count ?? 0}</TableCell>
                                     <TableCell className="text-muted-foreground text-sm">
-                                        {new Date(user.created_at).toLocaleDateString()}
+                                        {f.date(user.created_at)}
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex items-center justify-end gap-2">

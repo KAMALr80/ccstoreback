@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Support\StoreTimezone;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -45,6 +47,12 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            // Admin pages show every date in the store time zone (Settings → Store time zone).
+            'storeTimezone' => fn () => StoreTimezone::current(),
+            // Whether orders are sent to an ERP; without one the order pages hide the ERP sync details.
+            'erpConnected' => fn () => filled(config('services.erp.order_webhook_url')),
+            // Accounts waiting for approval, for the badge next to Users (admins only).
+            'pendingUsers' => fn () => $request->user()?->is_admin ? User::where('approval_status', 'pending')->count() : 0,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

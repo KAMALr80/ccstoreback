@@ -36,7 +36,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified', 'admin']
     Route::patch('products/{product}/badge', [ProductController::class, 'updateBadge'])->name('products.badge');
 
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/export', [OrderController::class, 'export'])->middleware('throttle:20,1')->name('orders.export');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->middleware('throttle:60,1')->name('orders.updateStatus');
 
     // Newsletter sign-ups from the storefront footer, and the customer email status page.
     Route::get('newsletter', [NewsletterController::class, 'index'])->name('newsletter.index');

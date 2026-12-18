@@ -13,7 +13,7 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $perPage = min((int) $request->input('per_page', 15), 100);
+        $perPage = $this->perPage($request);
 
         $query = User::withCount('orders');
 

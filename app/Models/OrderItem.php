@@ -18,6 +18,9 @@ class OrderItem extends Model
         'unit_tax',
     ];
 
+    // Sent with the item (the admin order page shows it as the line total).
+    protected $appends = ['total'];
+
     protected $casts = [
         'quantity'   => 'integer',
         'unit_price' => 'decimal:2',
@@ -27,7 +30,7 @@ class OrderItem extends Model
     // Dynamically calculated — never stored
     public function getTotalAttribute(): float
     {
-        return ($this->unit_price + $this->unit_tax) * $this->quantity;
+        return round(((float) $this->unit_price + (float) $this->unit_tax) * $this->quantity, 2);
     }
 
     public function getLineTaxAttribute(): float

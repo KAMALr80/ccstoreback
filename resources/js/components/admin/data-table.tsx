@@ -30,7 +30,7 @@ export function DataTablePagination({ meta, filters = {}, routeUrl }: DataTableP
                 <div className="flex items-center gap-2">
                     <span className="text-sm text-muted-foreground">Per page</span>
                     <Select value={String(per_page)} onValueChange={changePerPage}>
-                        <SelectTrigger className="h-8 w-[70px]">
+                        <SelectTrigger className="h-8 w-[70px]" aria-label="Rows per page">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -48,11 +48,12 @@ export function DataTablePagination({ meta, filters = {}, routeUrl }: DataTableP
                         size="icon"
                         className="h-8 w-8"
                         onClick={() => goToPage(current_page - 1)}
+                        aria-label="Previous page"
                         disabled={current_page <= 1}
                     >
-                        <ChevronLeft className="h-4 w-4" />
+                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     </Button>
-                    <span className="min-w-[80px] text-center text-sm">
+                    <span className="min-w-[80px] text-center text-sm" aria-live="polite">
                         {current_page} / {last_page}
                     </span>
                     <Button
@@ -60,9 +61,10 @@ export function DataTablePagination({ meta, filters = {}, routeUrl }: DataTableP
                         size="icon"
                         className="h-8 w-8"
                         onClick={() => goToPage(current_page + 1)}
+                        aria-label="Next page"
                         disabled={current_page >= last_page}
                     >
-                        <ChevronRight className="h-4 w-4" />
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </Button>
                 </div>
             </div>

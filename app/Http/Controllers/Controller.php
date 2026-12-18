@@ -2,10 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 abstract class Controller
 {
+    /** The page size a list asked for: a missing, zero, negative or non-numeric value falls back to the default. */
+    protected function perPage(Request $request, int $default = 15, int $max = 100): int
+    {
+        $requested = (int) $request->input('per_page', $default);
+
+        return $requested > 0 ? min($requested, $max) : $default;
+    }
+
     protected function paginatedData(LengthAwarePaginator $paginator): array
     {
         return [

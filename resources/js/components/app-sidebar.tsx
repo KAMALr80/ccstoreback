@@ -21,6 +21,7 @@ import {
     SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
@@ -62,6 +63,15 @@ function AdminNav({ items }: { items: NavItem[] }) {
                                 <span>{item.title}</span>
                             </Link>
                         </SidebarMenuButton>
+                        {!!item.badge && (
+                            <SidebarMenuBadge
+                                className="bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                aria-label={`${item.badge} waiting for approval`}
+                                title={`${item.badge} waiting for approval`}
+                            >
+                                {item.badge > 99 ? '99+' : item.badge}
+                            </SidebarMenuBadge>
+                        )}
                     </SidebarMenuItem>
                 ))}
             </SidebarMenu>
@@ -70,7 +80,8 @@ function AdminNav({ items }: { items: NavItem[] }) {
 }
 
 export function AppSidebar() {
-    const { auth } = usePage().props as { auth: { user: { is_admin?: boolean } | null } };
+    const { auth, pendingUsers } = usePage().props as { auth: { user: { is_admin?: boolean } | null }; pendingUsers?: number };
+    const adminItems = adminNavItems.map((item) => (item.title === 'Users' ? { ...item, badge: pendingUsers ?? 0 } : item));
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -88,7 +99,7 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
-                {auth.user?.is_admin && <AdminNav items={adminNavItems} />}
+                {auth.user?.is_admin && <AdminNav items={adminItems} />}
             </SidebarContent>
 
             <SidebarFooter>

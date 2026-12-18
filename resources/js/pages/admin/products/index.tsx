@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useFormat } from '@/hooks/use-format';
 import AppLayout from '@/layouts/app-layout';
 import adminRoutes from '@/routes/admin';
 import type { BreadcrumbItem } from '@/types';
@@ -22,6 +23,7 @@ interface Filters extends Record<string, string | number | undefined> {
     brand_id?: string;
     type?: string;
     in_stock?: string;
+    stock?: string;
     is_active?: string;
     per_page?: string;
 }
@@ -42,12 +44,15 @@ export default function ProductsIndex({
     categories,
     brands,
     filters,
+    lowStockThreshold = 100,
 }: {
     products: Paginated<AdminProduct>;
     categories: { id: number; name: string }[];
     brands: { id: number; name: string }[];
     filters: Filters;
+    lowStockThreshold?: number;
 }) {
+    const f = useFormat();
     function applyFilter(key: string, value: string) {
         router.get(adminRoutes.products.index().url, { ...filters, [key]: value, page: 1 }, { preserveState: true, preserveScroll: true });
     }
@@ -60,13 +65,15 @@ export default function ProductsIndex({
 
                 <div className="flex flex-wrap gap-3">
                     <Input
+                        type="search"
+                        aria-label="Search products"
                         placeholder="Search name or SKU…"
                         className="h-9 w-64"
                         defaultValue={filters.search ?? ''}
                         onChange={(e) => applyFilter('search', e.target.value)}
                     />
                     <Select value={filters.category_id || '__all__'} onValueChange={(v) => applyFilter('category_id', v === '__all__' ? '' : v)}>
-                        <SelectTrigger className="h-9 w-44">
+                        <SelectTrigger className="h-9 w-44" aria-label="Category">
                             <SelectValue placeholder="Category" />
                         </SelectTrigger>
                         <SelectContent>
@@ -77,7 +84,7 @@ export default function ProductsIndex({
                         </SelectContent>
                     </Select>
                     <Select value={filters.brand_id || '__all__'} onValueChange={(v) => applyFilter('brand_id', v === '__all__' ? '' : v)}>
-                        <SelectTrigger className="h-9 w-40">
+                        <SelectTrigger className="h-9 w-40" aria-label="Brand">
                             <SelectValue placeholder="Brand" />
                         </SelectTrigger>
                         <SelectContent>
@@ -88,7 +95,7 @@ export default function ProductsIndex({
                         </SelectContent>
                     </Select>
                     <Select value={filters.type || '__all__'} onValueChange={(v) => applyFilter('type', v === '__all__' ? '' : v)}>
-                        <SelectTrigger className="h-9 w-36">
+                        <SelectTrigger className="h-9 w-36" aria-label="Product type">
                             <SelectValue placeholder="Type" />
                         </SelectTrigger>
                         <SelectContent>
@@ -99,18 +106,22 @@ export default function ProductsIndex({
                             <SelectItem value="digital">Digital</SelectItem>
                         </SelectContent>
                     </Select>
-                    <Select value={filters.in_stock || '__all__'} onValueChange={(v) => applyFilter('in_stock', v === '__all__' ? '' : v)}>
-                        <SelectTrigger className="h-9 w-36">
+                    <Select
+                        value={filters.stock || (filters.in_stock === 'true' ? 'in' : filters.in_stock === 'false' ? 'out' : '__all__')}
+                        onValueChange={(v) => router.get(adminRoutes.products.index().url, { ...filters, in_stock: '', stock: v === '__all__' ? '' : v, page: 1 }, { preserveState: true, preserveScroll: true })}
+                    >
+                        <SelectTrigger className="h-9 w-40" aria-label="Stock level">
                             <SelectValue placeholder="Stock" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="__all__">Any stock</SelectItem>
-                            <SelectItem value="true">In stock</SelectItem>
-                            <SelectItem value="false">Out of stock</SelectItem>
+                            <SelectItem value="in">In stock</SelectItem>
+                            <SelectItem value="low">Low stock (under {lowStockThreshold})</SelectItem>
+                            <SelectItem value="out">Out of stock</SelectItem>
                         </SelectContent>
                     </Select>
                     <Select value={filters.is_active || '__all__'} onValueChange={(v) => applyFilter('is_active', v === '__all__' ? '' : v)}>
-                        <SelectTrigger className="h-9 w-32">
+                        <SelectTrigger className="h-9 w-32" aria-label="Active status">
                             <SelectValue placeholder="Status" />
                         </SelectTrigger>
                         <SelectContent>
@@ -160,16 +171,18 @@ export default function ProductsIndex({
                                     <TableCell className="text-right text-sm">
                                         {product.sale_price && parseFloat(product.sale_price) < parseFloat(product.regular_price ?? '0') ? (
                                             <span>
-                                                <span className="line-through text-muted-foreground mr-1">{product.regular_price}</span>
-                                                <span className="text-red-600">{product.sale_price}</span>
+                                                <span className="line-through text-muted-foreground mr-1">{f.money(product.regular_price)}</span>
+                                                <span className="text-red-600">{f.money(product.sale_price)}</span>
                                             </span>
                                         ) : (
-                                            product.regular_price ?? '—'
+                                            f.money(product.regular_price)
                                         )}
                                     </TableCell>
                                     <TableCell>
                                         {product.in_stock
-                                            ? <Badge className="bg-green-100 text-green-800 border-green-200 dark:bg-green-900/20 dark:text-green-400">In Stock</Badge>
+                                            ? (product.manage_stock && product.stock_quantity !== null && product.stock_quantity < lowStockThreshold
+                                                ? <Badge className="bg-amber-100 text-amber-800 border-amber-200">Low ({product.stock_quantity})</Badge>
+                                                : <Badge className="bg-green-100 text-green-800 border-green-200 dark:bg-green-900/20 dark:text-green-400">In Stock</Badge>)
                                             : <Badge variant="destructive">Out</Badge>
                                         }
                                     </TableCell>

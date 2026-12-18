@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
+    /** What the storefront shows (frontend hooks/useOrders.ts) and an admin may set. Keep in step with it. */
+    public const STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+
+    public const PAYMENT_STATUSES = ['due', 'paid', 'refunded'];
+
     protected $fillable = [
         'erp_order_id',
         'invoice_no',

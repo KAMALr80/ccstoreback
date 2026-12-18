@@ -1,59 +1,42 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { PageHeader } from '@/components/admin/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useFormat } from '@/hooks/use-format';
 import AppLayout from '@/layouts/app-layout';
+import { ORDER_STATUSES, ORDER_STATUS_STYLES, PAYMENT_STATUSES, PAYMENT_STATUS_STYLES, SYNC_STATUS_STYLES, statusLabel } from '@/lib/order-status';
 import adminRoutes from '@/routes/admin';
 import type { BreadcrumbItem } from '@/types';
 import type { AdminOrder } from '@/types/admin';
 
-function statusBadge(status: string) {
-    const map: Record<string, string> = {
-        pending: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-        processing: 'bg-blue-100 text-blue-800 border-blue-200',
-        shipped: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-        delivered: 'bg-green-100 text-green-800 border-green-200',
-        cancelled: 'bg-red-100 text-red-800 border-red-200',
-        completed: 'bg-green-100 text-green-800 border-green-200',
-    };
-
-    return <Badge className={map[status] ?? ''}>{status}</Badge>;
-}
-
-function paymentBadge(status: string) {
-    if (status === 'paid') {
-return <Badge className="bg-green-100 text-green-800 border-green-200 dark:bg-green-900/20 dark:text-green-400">Paid</Badge>;
-}
-
-    return <Badge variant="secondary">{status}</Badge>;
-}
-
-function syncBadge(status: string) {
-    const map: Record<string, string> = {
-        synced: 'bg-green-100 text-green-800 border-green-200',
-        pending: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-        syncing: 'bg-blue-100 text-blue-800 border-blue-200',
-        failed: 'bg-red-100 text-red-800 border-red-200',
-    };
-
-    return <Badge className={map[status] ?? ''}>{status}</Badge>;
+function StatusBadge({ label, status, styles }: { label: string; status: string; styles: Record<string, string> }) {
+    return (
+        <Badge variant="outline" className={styles[status] ?? ""} title={`${label} status`}>
+            <span className="font-normal opacity-75">{label}:</span>&nbsp;{statusLabel(status)}
+        </Badge>
+    );
 }
 
 export default function OrderShow({ order }: { order: AdminOrder }) {
+    const { erpConnected } = usePage().props;
+    const f = useFormat();
+    const money = (v: string | number | null | undefined) => f.money(v, order.currency);
+    const { data, setData, patch, processing, errors, isDirty } = useForm({
+        status: order.status,
+        payment_status: order.payment_status,
+    });
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Admin', href: adminRoutes.dashboard().url },
         { title: 'Orders', href: adminRoutes.orders.index().url },
         { title: order.invoice_no, href: adminRoutes.orders.show(order.id).url },
     ];
 
-    const subtotal = parseFloat(order.line_total);
-    const discount = parseFloat(order.discount_total);
-    const shipping = parseFloat(order.shipping_total);
-    const tax = parseFloat(order.total_tax);
-    const total = parseFloat(order.total);
+    const discount = parseFloat(order.discount_total) || 0;
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -62,10 +45,10 @@ export default function OrderShow({ order }: { order: AdminOrder }) {
                 <PageHeader
                     title={`Order ${order.invoice_no}`}
                     action={
-                        <div className="flex items-center gap-2">
-                            {statusBadge(order.status)}
-                            {paymentBadge(order.payment_status)}
-                            {syncBadge(order.sync_status)}
+                        <div className="flex flex-wrap items-center gap-2">
+                            <StatusBadge label="Order" status={order.status} styles={ORDER_STATUS_STYLES} />
+                            <StatusBadge label="Payment" status={order.payment_status} styles={PAYMENT_STATUS_STYLES} />
+                            {erpConnected && <StatusBadge label="ERP sync" status={order.sync_status} styles={SYNC_STATUS_STYLES} />}
                         </div>
                     }
                 />
@@ -155,11 +138,11 @@ export default function OrderShow({ order }: { order: AdminOrder }) {
                                                     )}
                                                 </TableCell>
                                                 <TableCell className="text-sm font-mono text-muted-foreground">{item.sku}</TableCell>
-                                                <TableCell className="text-right text-sm">{order.currency} {parseFloat(item.unit_price).toFixed(2)}</TableCell>
-                                                <TableCell className="text-right text-sm text-muted-foreground">{parseFloat(item.unit_tax).toFixed(2)}</TableCell>
+                                                <TableCell className="text-right text-sm">{money(item.unit_price)}</TableCell>
+                                                <TableCell className="text-right text-sm text-muted-foreground">{money(item.unit_tax)}</TableCell>
                                                 <TableCell className="text-right text-sm">{item.quantity}</TableCell>
                                                 <TableCell className="text-right text-sm font-medium">
-                                                    {order.currency} {parseFloat(item.total).toFixed(2)}
+                                                    {money(item.total ?? (parseFloat(item.unit_price) + parseFloat(item.unit_tax)) * item.quantity)}
                                                 </TableCell>
                                             </TableRow>
                                         ))}
@@ -168,18 +151,57 @@ export default function OrderShow({ order }: { order: AdminOrder }) {
 
                                 {/* Totals */}
                                 <div className="p-4 space-y-2 border-t">
-                                    <TotalRow label="Subtotal" value={`${order.currency} ${subtotal.toFixed(2)}`} />
-                                    {discount > 0 && <TotalRow label="Discount" value={`-${order.currency} ${discount.toFixed(2)}`} className="text-green-600" />}
-                                    <TotalRow label="Shipping" value={`${order.currency} ${shipping.toFixed(2)}`} />
-                                    <TotalRow label="Tax" value={`${order.currency} ${tax.toFixed(2)}`} />
+                                    <TotalRow label="Subtotal" value={money(order.line_total)} />
+                                    {discount > 0 && <TotalRow label="Discount" value={`-${money(discount)}`} className="text-green-600" />}
+                                    <TotalRow label="Shipping" value={money(order.shipping_total)} />
+                                    <TotalRow label="Tax" value={money(order.total_tax)} />
                                     <Separator />
-                                    <TotalRow label="Total" value={`${order.currency} ${total.toFixed(2)}`} bold />
+                                    <TotalRow label="Total" value={money(order.total)} bold />
                                 </div>
                             </CardContent>
                         </Card>
                     </div>
 
                     <div className="space-y-6">
+                        {/* Status — what the customer sees under My orders */}
+                        <Card>
+                            <CardHeader><CardTitle>Update status</CardTitle></CardHeader>
+                            <CardContent>
+                                <form
+                                    className="space-y-3"
+                                    onSubmit={(e) => {
+                                        e.preventDefault();
+                                        patch(adminRoutes.orders.updateStatus(order.id).url, { preserveScroll: true });
+                                    }}
+                                >
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="order-status">Order status</Label>
+                                        <Select value={data.status} onValueChange={(v) => setData('status', v)}>
+                                            <SelectTrigger id="order-status" className="w-full"><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                {ORDER_STATUSES.map((s) => <SelectItem key={s} value={s}>{statusLabel(s)}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                        {errors.status && <p className="text-xs text-destructive">{errors.status}</p>}
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="payment-status">Payment status</Label>
+                                        <Select value={data.payment_status} onValueChange={(v) => setData('payment_status', v)}>
+                                            <SelectTrigger id="payment-status" className="w-full"><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                {PAYMENT_STATUSES.map((s) => <SelectItem key={s} value={s}>{statusLabel(s)}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                        {errors.payment_status && <p className="text-xs text-destructive">{errors.payment_status}</p>}
+                                    </div>
+                                    <Button type="submit" size="sm" className="w-full" disabled={processing || !isDirty}>
+                                        {processing ? 'Saving…' : 'Save status'}
+                                    </Button>
+                                    <p className="text-xs text-muted-foreground">The customer sees the new status in My orders on the store.</p>
+                                </form>
+                            </CardContent>
+                        </Card>
+
                         {/* Order Info */}
                         <Card>
                             <CardHeader><CardTitle>Order Info</CardTitle></CardHeader>
@@ -188,22 +210,23 @@ export default function OrderShow({ order }: { order: AdminOrder }) {
                                 <Row label="Order Key" value={order.order_key} />
                                 <Row label="Currency" value={order.currency} />
                                 <Row label="Created Via" value={order.created_via ?? '—'} />
-                                <Row label="Transaction Date" value={order.transaction_date ? new Date(order.transaction_date).toLocaleDateString() : '—'} />
-                                <Row label="ERP Order ID" value={order.erp_order_id ?? '—'} />
-                                <Row label="Created" value={new Date(order.created_at).toLocaleString()} />
+                                <Row label="Transaction Date" value={order.transaction_date ? f.date(order.transaction_date) : '—'} />
+                                {erpConnected && <Row label="ERP Order ID" value={order.erp_order_id ?? '—'} />}
+                                <Row label="Created" value={f.dateTime(order.created_at)} />
                             </CardContent>
                         </Card>
 
-                        {/* ERP Sync */}
+                        {/* ERP Sync — only when an ERP is connected (services.erp.order_webhook_url) */}
+                        {erpConnected && (
                         <Card>
                             <CardHeader><CardTitle>ERP Sync</CardTitle></CardHeader>
                             <CardContent className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm text-muted-foreground w-28">Status</span>
-                                    {syncBadge(order.sync_status)}
+                                    <Badge variant="outline" className={SYNC_STATUS_STYLES[order.sync_status] ?? ''}>{statusLabel(order.sync_status)}</Badge>
                                 </div>
                                 <Row label="Attempts" value={String(order.sync_attempts)} />
-                                <Row label="Last Sync" value={order.synced_at ? new Date(order.synced_at).toLocaleString() : '—'} />
+                                <Row label="Last Sync" value={f.dateTime(order.synced_at)} />
                                 {order.sync_error && (
                                     <div>
                                         <p className="text-sm text-muted-foreground mb-1">Error</p>
@@ -214,6 +237,7 @@ export default function OrderShow({ order }: { order: AdminOrder }) {
                                 )}
                             </CardContent>
                         </Card>
+                        )}
 
                         {/* Meta */}
                         {(order.customer_ip_address) && (

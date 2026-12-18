@@ -1,11 +1,13 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Heart } from 'lucide-react';
+import { MediaImage } from '@/components/admin/media-image';
 import { PageHeader } from '@/components/admin/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useFormat } from '@/hooks/use-format';
 import AppLayout from '@/layouts/app-layout';
 import adminRoutes from '@/routes/admin';
 import type { BreadcrumbItem } from '@/types';
@@ -49,6 +51,7 @@ function BadgeForm({ productId, badge }: { productId: number; badge: string }) {
 }
 
 export default function ProductShow({ product, wishlistCount }: { product: AdminProduct; wishlistCount: number }) {
+    const f = useFormat();
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Admin', href: adminRoutes.dashboard().url },
         { title: 'Products', href: adminRoutes.products.index().url },
@@ -94,7 +97,7 @@ export default function ProductShow({ product, wishlistCount }: { product: Admin
                                         </Link>
                                     </div>
                                 )}
-                                <Row label="Last Synced" value={product.synced_at ? new Date(product.synced_at).toLocaleString() : '—'} />
+                                <Row label="Last Synced" value={f.dateTime(product.synced_at)} />
                             </CardContent>
                         </Card>
 
@@ -165,7 +168,7 @@ export default function ProductShow({ product, wishlistCount }: { product: Admin
                                                     </TableCell>
                                                     <TableCell className="text-sm">{child.name}</TableCell>
                                                     <TableCell className="text-sm font-mono text-muted-foreground">{child.sku}</TableCell>
-                                                    <TableCell className="text-right text-sm">{child.regular_price ?? '—'}</TableCell>
+                                                    <TableCell className="text-right text-sm">{f.money(child.regular_price)}</TableCell>
                                                     <TableCell>
                                                         {child.in_stock
                                                             ? <Badge className="bg-green-100 text-green-800 border-green-200 text-xs">In Stock</Badge>
@@ -210,8 +213,8 @@ export default function ProductShow({ product, wishlistCount }: { product: Admin
                         <Card>
                             <CardHeader><CardTitle>Pricing</CardTitle></CardHeader>
                             <CardContent className="space-y-3">
-                                <Row label="Regular Price" value={product.regular_price ?? '—'} />
-                                <Row label="Sale Price" value={product.sale_price ?? '—'} />
+                                <Row label="Regular Price" value={f.money(product.regular_price)} />
+                                <Row label="Sale Price" value={f.money(product.sale_price)} />
                                 {isOnSale && <Badge className="bg-red-100 text-red-800 border-red-200">On Sale</Badge>}
                             </CardContent>
                         </Card>
@@ -248,7 +251,7 @@ export default function ProductShow({ product, wishlistCount }: { product: Admin
                                     <div className="grid grid-cols-2 gap-2">
                                         {product.media!.map((m) => (
                                             <div key={m.id} className="relative">
-                                                <img src={m.public_url ?? m.url ?? ''} alt={m.alt ?? ''} className="w-full rounded object-cover aspect-square bg-muted" />
+                                                <MediaImage src={m.public_url ?? m.url} alt={m.alt ?? product.name} className="w-full rounded object-cover aspect-square bg-muted" />
                                                 {m.is_primary && <Badge className="absolute top-1 left-1 text-xs">Primary</Badge>}
                                             </div>
                                         ))}

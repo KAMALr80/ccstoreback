@@ -6,6 +6,9 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            storeTimezone: string;
+            erpConnected: boolean;
+            pendingUsers: number;
             [key: string]: unknown;
         };
     }

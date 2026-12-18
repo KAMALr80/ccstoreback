@@ -144,7 +144,8 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // No self sign-up on the admin panel: buyers register on the storefront (pending until an admin approves)
+        // and admins are created under Admin → Users.
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

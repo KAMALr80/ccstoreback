@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useFormat } from '@/hooks/use-format';
 import AppLayout from '@/layouts/app-layout';
 import adminRoutes from '@/routes/admin';
 import type { BreadcrumbItem } from '@/types';
@@ -35,6 +36,7 @@ function orderStatusBadge(status: string) {
 }
 
 export default function UserShow({ user }: { user: AdminUser }) {
+    const f = useFormat();
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Admin', href: adminRoutes.dashboard().url },
         { title: 'Users', href: adminRoutes.users.index().url },
@@ -71,9 +73,9 @@ export default function UserShow({ user }: { user: AdminUser }) {
                             <Row label="Phone" value={user.phone ?? '—'} />
                             <Row label="Address" value={user.address ?? '—'} />
                             <Row label="ERP Contact ID" value={user.erp_contact_id ?? '—'} />
-                            <Row label="Email Verified" value={user.email_verified_at ? new Date(user.email_verified_at).toLocaleDateString() : 'Not verified'} />
+                            <Row label="Email Verified" value={user.email_verified_at ? f.date(user.email_verified_at) : 'Not verified'} />
                             <Row label="Role" value={user.is_admin ? 'Admin' : 'User'} />
-                            <Row label="Joined" value={new Date(user.created_at).toLocaleDateString()} />
+                            <Row label="Joined" value={f.date(user.created_at)} />
                             <Separator />
                             <div className="flex items-center gap-3">
                                 <span className="text-sm text-muted-foreground w-28">Approval</span>
@@ -150,8 +152,8 @@ export default function UserShow({ user }: { user: AdminUser }) {
                                         <TableCell className="font-mono text-sm">{order.invoice_no}</TableCell>
                                         <TableCell>{orderStatusBadge(order.status)}</TableCell>
                                         <TableCell><Badge variant="outline">{order.payment_status}</Badge></TableCell>
-                                        <TableCell className="text-right">{order.currency} {parseFloat(order.total).toFixed(2)}</TableCell>
-                                        <TableCell className="text-sm text-muted-foreground">{new Date(order.created_at).toLocaleDateString()}</TableCell>
+                                        <TableCell className="text-right">{f.money(order.total, order.currency)}</TableCell>
+                                        <TableCell className="text-sm text-muted-foreground">{f.date(order.created_at)}</TableCell>
                                         <TableCell>
                                             <Button asChild variant="ghost" size="sm">
                                                 <Link href={adminRoutes.orders.show(order.id).url}>View</Link>

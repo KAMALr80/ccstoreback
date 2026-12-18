@@ -65,6 +65,18 @@ class Product extends Model
         return !is_null($this->sale_price) && $this->sale_price < $this->regular_price;
     }
 
+    /**
+     * In stock but under catalog.low_stock_threshold units: the same rule the storefront uses for its
+     * "low stock" label (ProductController::stockStatus).
+     */
+    public function scopeLowStock(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->where('in_stock', true)
+            ->where('manage_stock', true)
+            ->whereNotNull('stock_quantity')
+            ->where('stock_quantity', '<', (int) config('catalog.low_stock_threshold', 100));
+    }
+
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'parent_id');

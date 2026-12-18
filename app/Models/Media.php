@@ -24,6 +24,10 @@ class Media extends Model
         'sort_order',
     ];
 
+    // The address to show: the stored URL, else the file on its disk. Sent with the model so admin pages never
+    // render an empty <img src>.
+    protected $appends = ['public_url'];
+
     protected $casts = [
         'is_primary' => 'boolean',
         'size'       => 'integer',

@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { MediaImage } from '@/components/admin/media-image';
 import { PageHeader } from '@/components/admin/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -63,7 +64,7 @@ export default function BrandShow({ brand }: { brand: AdminBrand }) {
                             {!brand.media?.length && <p className="text-sm text-muted-foreground">No images</p>}
                             {brand.media?.map((m) => (
                                 <div key={m.id} className="relative">
-                                    <img src={m.public_url ?? m.url ?? ''} alt={m.alt ?? brand.name} className="w-full rounded-lg object-contain max-h-48 bg-muted" />
+                                    <MediaImage src={m.public_url ?? m.url} alt={m.alt ?? brand.name} className="w-full rounded-lg object-contain max-h-48 min-h-24 bg-muted" />
                                     {m.is_primary && <Badge className="absolute top-2 left-2 text-xs">Primary</Badge>}
                                 </div>
                             ))}

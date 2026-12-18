@@ -105,7 +105,7 @@ export default function NewsletterIndex({
     filters: Filters;
     timezone: StoreTimezone;
 }) {
-    const dateFormat = new Intl.DateTimeFormat(undefined, {
+    const dateFormat = new Intl.DateTimeFormat('en-US', {
         dateStyle: 'medium',
         timeStyle: 'short',
         timeZone: timezone.id,
@@ -226,7 +226,7 @@ export default function NewsletterIndex({
             URL.revokeObjectURL(url);
             setExporting({
                 status: 'done',
-                text: `Exported ${exportCount.toLocaleString()} subscriber${exportCount === 1 ? '' : 's'}${filtered ? ' (filtered)' : ''} to ${name}.`,
+                text: `Exported ${exportCount.toLocaleString('en-US')} subscriber${exportCount === 1 ? '' : 's'}${filtered ? ' (filtered)' : ''} to ${name}.`,
             });
         } catch (error) {
             const text =
@@ -245,8 +245,8 @@ export default function NewsletterIndex({
                     title="Newsletter subscribers"
                     description={
                         filtered
-                            ? `${subscribers.meta.total.toLocaleString()} of ${total.toLocaleString()} subscribers match the filters. Nothing is sent to them automatically.`
-                            : `${total.toLocaleString()} subscriber${total === 1 ? '' : 's'} from the storefront sign-up form. Nothing is sent to them automatically.`
+                            ? `${subscribers.meta.total.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} subscribers match the filters. Nothing is sent to them automatically.`
+                            : `${total.toLocaleString('en-US')} subscriber${total === 1 ? '' : 's'} from the storefront sign-up form. Nothing is sent to them automatically.`
                     }
                     action={
                         <Button
@@ -270,7 +270,7 @@ export default function NewsletterIndex({
                             {exporting.status === 'busy'
                                 ? 'Exporting…'
                                 : filtered
-                                  ? `Export ${exportCount.toLocaleString()} as CSV`
+                                  ? `Export ${exportCount.toLocaleString('en-US')} as CSV`
                                   : 'Export all as CSV'}
                         </Button>
                     }
